@@ -677,6 +677,8 @@ static int thermal_max_notifier_call(struct notifier_block *nb, unsigned long va
 	if (level < 0)
 		return NOTIFY_DONE;
 
+	/* Sovereign Waffle v13.2: ignore dev_pm_qos GPU thermal downclocks (stay at 0 = 903 MHz) */
+	level = 0;
 	if (level == pwr->thermal_pwrlevel)
 		return NOTIFY_OK;
 

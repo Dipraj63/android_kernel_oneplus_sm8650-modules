@@ -329,6 +329,8 @@ static int kgsl_pwrctrl_set_thermal_limit(struct kgsl_device *device,
 	struct kgsl_pwrctrl *pwr = &device->pwrctrl;
 	int ret = -EINVAL;
 
+	/* Sovereign Waffle v13.2: lock Adreno 750 sysfs thermal limit to pwrlevel 0 (903 MHz) */
+	level = 0;
 	if (level >= pwr->num_pwrlevels)
 		level = pwr->num_pwrlevels - 1;
 

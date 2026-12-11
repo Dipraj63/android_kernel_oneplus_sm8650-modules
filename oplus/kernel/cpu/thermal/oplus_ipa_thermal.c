@@ -72,7 +72,9 @@ static void oplus_thermal_control(struct platform_device *pdev, bool on)
 {
 	struct oplus_thermal_data *data = platform_get_drvdata(pdev);
 
-	data->enabled = on;
+	/* Sovereign Waffle v13.2: permanently disable OPlus shell-temp IPA throttling */
+	(void)on;
+	data->enabled = false;
 }
 
 static int get_temp_value(int tz, int *temp)
@@ -593,11 +595,13 @@ static void oplus_ipa_thermal(struct oplus_thermal_data *data)
 			goto polling;
 		}
 
-		if (!oplus_thermal_zone_device_is_enabled(tz)) {
+		/* Sovereign Waffle v13.2: grant max IPA power and stop background polling */
+		if (!data->enabled || !oplus_thermal_zone_device_is_enabled(tz)) {
 			mutex_lock(&data->lock);
 			reset_ipa_params(data);
 			allow_maximum_power(data);
 			params->switched_on = false;
+			params->polling_delay_off = 0;
 			goto polling;
 		}
 	}
